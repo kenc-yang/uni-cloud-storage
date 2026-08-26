@@ -1,0 +1,29 @@
+{
+  "strict": true,
+  "scenes": [
+    {
+      "id": "user-avatar",
+      "name": "用户头像",
+      "description": "登录用户修改个人头像",
+      "enabled": true
+    },
+    {
+      "id": "registration-avatar",
+      "name": "注册头像",
+      "description": "注册前通过一次性 upload grant 上传头像",
+      "enabled": true
+    },
+    {
+      "id": "article-image",
+      "name": "内容图片",
+      "description": "文章或动态正文中的公开图片",
+      "enabled": true
+    },
+    {
+      "id": "private-document",
+      "name": "私密文档",
+      "description": "仅文件所有者或业务授权用户可访问的文档",
+      "enabled": true
+    }
+  ]
+}

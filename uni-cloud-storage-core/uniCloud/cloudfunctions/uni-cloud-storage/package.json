@@ -1,0 +1,15 @@
+{
+  "name": "uni-cloud-storage",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.obj.js",
+  "cloudfunction-config": {
+    "timeout": 60,
+    "memorySize": 512
+  },
+  "dependencies": {
+    "uni-cloud-storage-common": "file:../common/uni-cloud-storage-common",
+    "uni-config-center": "file:../../../../uni-config-center/uniCloud/cloudfunctions/common/uni-config-center",
+    "uni-id-common": "file:../../../../uni-id-common/uniCloud/cloudfunctions/common/uni-id-common"
+  }
+}

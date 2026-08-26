@@ -1,0 +1,21 @@
+{
+  "name": "uni-cloud-storage-maintenance",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.js",
+  "cloudfunction-config": {
+    "timeout": 120,
+    "memorySize": 512,
+    "concurrency": 1,
+    "triggers": [
+      {
+        "name": "uni-cloud-storage-maintenance-every-15-minutes",
+        "type": "timer",
+        "config": "0 */15 * * * * *"
+      }
+    ]
+  },
+  "dependencies": {
+    "uni-cloud-storage-common": "file:../common/uni-cloud-storage-common"
+  }
+}

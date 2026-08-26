@@ -1,0 +1,71 @@
+{
+  "bsonType": "object",
+  "description": "对象存储厂商实例配置",
+  "required": [
+    "name", "provider", "bucket", "region", "bucket_access_mode",
+    "credential_algorithm", "credentials_iv", "credentials_ciphertext",
+    "credentials_auth_tag", "credential_hint", "credential_key_version",
+    "config_status", "enabled", "health_status", "config_revision",
+    "created_by", "updated_by", "created_at", "updated_at"
+  ],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的实例记录 ID" },
+    "name": { "bsonType": "string", "description": "后台显示名称", "minLength": 1, "maxLength": 80 },
+    "provider": {
+      "bsonType": "string",
+      "description": "固定厂商适配器",
+      "enum": ["aliyun-oss", "qiniu-kodo", "tencent-cos"]
+    },
+    "bucket": { "bsonType": "string", "description": "Bucket 名称", "minLength": 1, "maxLength": 128 },
+    "region": { "bsonType": "string", "description": "厂商区域代码", "minLength": 1, "maxLength": 64 },
+    "endpoint": { "bsonType": "string", "description": "经服务端校验的可选 API Endpoint" },
+    "public_domain": { "bsonType": "string", "description": "公开访问或 CDN 域名" },
+    "allow_http_test_domain": { "bsonType": "bool", "description": "是否明确允许七牛官方 HTTP 测试域名，仅用于开发联调" },
+    "bucket_access_mode": {
+      "bsonType": "string",
+      "description": "管理员声明并由健康检查验证的 Bucket 访问模式",
+      "enum": ["public", "private"]
+    },
+    "referer_whitelist": {
+      "bsonType": "array",
+      "description": "声明的防盗链 Referer 域名白名单，由健康探针验证与厂商侧配置一致",
+      "items": { "bsonType": "string" },
+      "maxItems": 20
+    },
+    "allow_empty_referer": { "bsonType": "bool", "description": "声明防盗链是否放行空 Referer" },
+    "credential_algorithm": {
+      "bsonType": "string",
+      "description": "凭证密文算法",
+      "enum": ["aes-256-gcm"]
+    },
+    "credentials_iv": { "bsonType": "string", "description": "独立随机 IV（base64url）" },
+    "credentials_ciphertext": { "bsonType": "string", "description": "完整厂商凭证的服务端密文（base64url）" },
+    "credentials_auth_tag": { "bsonType": "string", "description": "AES-GCM 认证标签（base64url）" },
+    "credential_hint": { "bsonType": "string", "description": "不可逆脱敏 AccessKey 标识" },
+    "credential_key_version": { "bsonType": "string", "description": "主密钥版本" },
+    "config_status": {
+      "bsonType": "string",
+      "description": "配置发布状态",
+      "enum": ["draft", "published"]
+    },
+    "enabled": { "bsonType": "bool", "description": "是否允许创建新任务" },
+    "health_status": {
+      "bsonType": "string",
+      "description": "最近一次健康检查状态",
+      "enum": ["unchecked", "healthy", "unhealthy"]
+    },
+    "health_error_code": { "bsonType": "string", "description": "安全的健康检查错误码" },
+    "health_checked_at": { "bsonType": "timestamp", "description": "健康检查 Unix 毫秒时间" },
+    "config_revision": { "bsonType": "int", "description": "实例配置版本" },
+    "created_by": { "bsonType": "string", "description": "创建管理员标识" },
+    "updated_by": { "bsonType": "string", "description": "更新管理员标识" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" }
+  }
+}

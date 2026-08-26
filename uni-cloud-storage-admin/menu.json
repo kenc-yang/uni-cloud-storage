@@ -1,0 +1,95 @@
+[
+  {
+    "menu_id": "uni-cloud-storage",
+    "name": "对象存储",
+    "icon": "uni-icons-cloud-upload",
+    "url": "",
+    "sort": 2300,
+    "permission": [],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-overview",
+    "name": "概览",
+    "icon": "uni-icons-home",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/overview/index",
+    "sort": 1,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.dashboard.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-providers",
+    "name": "存储实例",
+    "icon": "uni-icons-settings",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/providers/list",
+    "sort": 2,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.provider.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-routes",
+    "name": "上传路由",
+    "icon": "uni-icons-paperplane",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/routes/list",
+    "sort": 3,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.route.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-files",
+    "name": "文件记录",
+    "icon": "uni-icons-folder-add",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/files/list",
+    "sort": 4,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.file.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-tasks",
+    "name": "上传任务",
+    "icon": "uni-icons-list",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/tasks/list",
+    "sort": 5,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.task.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-cleanup",
+    "name": "清理记录",
+    "icon": "uni-icons-trash",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/cleanup/list",
+    "sort": 6,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.cleanup.read"
+    ],
+    "enable": true
+  },
+  {
+    "menu_id": "uni-cloud-storage-audit",
+    "name": "操作审计",
+    "icon": "uni-icons-locked",
+    "url": "/uni_modules/uni-cloud-storage-admin/pages/audit/list",
+    "sort": 7,
+    "parent_id": "uni-cloud-storage",
+    "permission": [
+      "uni-cloud-storage.audit.read"
+    ],
+    "enable": true
+  }
+]

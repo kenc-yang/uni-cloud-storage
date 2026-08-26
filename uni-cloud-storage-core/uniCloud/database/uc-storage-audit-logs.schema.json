@@ -1,0 +1,22 @@
+{
+  "bsonType": "object",
+  "description": "管理员和敏感文件操作审计",
+  "required": ["actor_id", "permission", "action", "target_type", "target_id", "result", "created_at"],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的审计记录 ID" },
+    "actor_id": { "bsonType": "string", "description": "操作主体 ID" },
+    "permission": { "bsonType": "string", "description": "操作所需权限" },
+    "action": { "bsonType": "string", "description": "受审计操作" },
+    "target_type": { "bsonType": "string", "description": "目标资源类型" },
+    "target_id": { "bsonType": "string", "description": "目标资源 ID" },
+    "before_revision": { "bsonType": "int", "description": "变更前配置版本" },
+    "after_revision": { "bsonType": "int", "description": "变更后配置版本" },
+    "before_credential_hint": { "bsonType": "string", "description": "变更前仅保存脱敏凭证标识" },
+    "after_credential_hint": { "bsonType": "string", "description": "变更后仅保存脱敏凭证标识" },
+    "result": { "bsonType": "string", "description": "操作结果", "enum": ["succeeded", "failed"] },
+    "error_code": { "bsonType": "string", "description": "失败时的安全标准错误码" },
+    "request_id": { "bsonType": "string", "description": "服务端请求追踪 ID" },
+    "created_at": { "bsonType": "timestamp", "description": "审计 Unix 毫秒时间" }
+  }
+}

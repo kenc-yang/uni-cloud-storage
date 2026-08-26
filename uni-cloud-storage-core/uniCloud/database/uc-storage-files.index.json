@@ -1,0 +1,40 @@
+[
+  {
+    "IndexName": "file_id_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "file_id", "Direction": "1", "Type": "varchar" }],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "provider_object_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "provider_instance_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "object_key", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "user_status_created_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "user_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" },
+        { "Name": "created_at", "Direction": "-1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "status_updated_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "status", "Direction": "1", "Type": "varchar" },
+        { "Name": "updated_at", "Direction": "1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

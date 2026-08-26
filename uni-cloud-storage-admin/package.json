@@ -1,0 +1,57 @@
+{
+  "id": "uni-cloud-storage-admin",
+  "displayName": "uniCloud 对象存储管理插件",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "管理对象存储实例、上传路由、文件、任务、清理记录和操作审计",
+  "keywords": [
+    "uniCloud",
+    "uni-admin",
+    "对象存储"
+  ],
+  "engines": {
+    "HBuilderX": "^4.0.0"
+  },
+  "dcloudext": {
+    "sale": {
+      "regular": {
+        "price": "0.00"
+      },
+      "sourcecode": {
+        "price": "0.00"
+      }
+    },
+    "contact": {
+      "qq": ""
+    },
+    "declaration": {
+      "ads": "无",
+      "data": "对象存储配置、文件元数据、上传任务和操作审计",
+      "permissions": "uni-id 管理员身份和对象存储管理权限"
+    },
+    "npmurl": ""
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": {
+        "tcb": "-",
+        "aliyun": "-",
+        "alipay": "√"
+      },
+      "client": {
+        "uni-app": {
+          "vue": {
+            "vue2": "-",
+            "vue3": "√"
+          },
+          "web": {
+            "safari": "-",
+            "chrome": "√"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "bsonType": "object",
+  "description": "上传任务与不可变路由实例快照",
+  "required": [
+    "task_id", "file_id", "route_id", "route_revision", "provider_instance_id",
+    "provider", "bucket", "region", "object_key", "visibility", "upload_mode",
+    "total_parts", "confirmed_parts", "status", "retry_count",
+    "expires_at", "idempotency_key", "creation_source", "created_at", "updated_at"
+  ],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "provider_failover_count": { "bsonType": "int", "description": "已自动切换存储实例次数" },
+    "provider_failover_from": { "bsonType": "string", "description": "最近一次切换前的实例 ID" },
+    "provider_failover_error_code": { "bsonType": "string", "description": "最近一次切换原因错误码" },
+    "failover_cleanup_pending": { "bsonType": "bool", "description": "旧存储实例残留对象或分片会话是否待维护任务清理" },
+    "failover_cleanup_items": {
+      "bsonType": "array",
+      "description": "故障转移后待幂等清理的旧实例对象或分片会话快照",
+      "maxItems": 3,
+      "items": {
+        "bsonType": "object",
+        "required": ["provider_instance_id", "provider", "bucket", "region", "object_key", "visibility", "upload_mode"],
+        "properties": {
+          "provider_instance_id": { "bsonType": "string" },
+          "provider": { "bsonType": "string", "enum": ["aliyun-oss", "qiniu-kodo", "tencent-cos"] },
+          "bucket": { "bsonType": "string" },
+          "region": { "bsonType": "string" },
+          "object_key": { "bsonType": "string", "maxLength": 240, "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,239}$" },
+          "visibility": { "bsonType": "string", "enum": ["public", "private"] },
+          "upload_mode": { "bsonType": "string", "enum": ["simple", "multipart"] },
+          "multipart_upload_id": { "bsonType": "string" }
+        }
+      }
+    },
+    "_id": { "bsonType": "string", "description": "系统自动生成的记录 ID" },
+    "task_id": { "bsonType": "string", "description": "稳定任务业务 ID" },
+    "file_id": { "bsonType": "string", "description": "稳定文件 ID" },
+    "user_id": { "bsonType": "string", "description": "登录用户 ID" },
+    "grant_id": { "bsonType": "string", "description": "注册前上传许可 ID" },
+    "route_id": { "bsonType": "string", "description": "命中的路由记录 ID" },
+    "route_revision": { "bsonType": "int", "description": "不可变路由配置版本" },
+    "provider_instance_id": { "bsonType": "string", "description": "不可变存储实例 ID" },
+    "provider_instance_ids": {
+      "bsonType": "array",
+      "description": "创建任务时冻结的故障转移实例顺序",
+      "maxItems": 4,
+      "items": { "bsonType": "string" }
+    },
+    "provider": {
+      "bsonType": "string",
+      "description": "不可变厂商适配器快照",
+      "enum": ["aliyun-oss", "qiniu-kodo", "tencent-cos"]
+    },
+    "bucket": { "bsonType": "string", "description": "不可变 Bucket 快照" },
+    "region": { "bsonType": "string", "description": "不可变 Region 快照" },
+    "object_key": {
+      "bsonType": "string",
+      "description": "服务端生成的安全 ASCII 对象键",
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,239}$"
+    },
+    "visibility": { "bsonType": "string", "description": "不可变访问策略", "enum": ["public", "private"] },
+    "upload_mode": { "bsonType": "string", "description": "上传模式", "enum": ["simple", "multipart"] },
+    "multipart_upload_id": { "bsonType": "string", "description": "厂商 multipart upload ID" },
+    "part_size": { "bsonType": "long", "description": "分片字节大小" },
+    "max_concurrency": {
+      "bsonType": "int",
+      "description": "创建任务时冻结的路由最大并发数",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "total_parts": { "bsonType": "int", "description": "分片总数" },
+    "confirmed_parts": {
+      "bsonType": "array",
+      "description": "仅保存已确认分片摘要",
+      "items": {
+        "bsonType": "object",
+        "required": ["part_number", "etag", "size"],
+        "properties": {
+          "part_number": { "bsonType": "int" },
+          "etag": { "bsonType": "string" },
+          "size": { "bsonType": "long" },
+          "checksum": { "bsonType": "string" }
+        }
+      }
+    },
+    "status": {
+      "bsonType": "string",
+      "description": "统一任务状态",
+      "enum": ["created", "authorized", "uploading", "waiting_network", "paused", "failed", "completing", "available", "cancelled", "expired"]
+    },
+    "error_code": { "bsonType": "string", "description": "安全标准错误码" },
+    "error_message": { "bsonType": "string", "description": "脱敏错误信息", "maxLength": 512 },
+    "error_retryable": { "bsonType": "bool", "description": "错误是否可重试" },
+    "retry_count": { "bsonType": "int", "description": "已执行重试次数" },
+    "cleanup_pending": { "bsonType": "bool", "description": "取消后厂商分片中止和配额释放是否待恢复" },
+    "expires_at": { "bsonType": "timestamp", "description": "任务过期 Unix 毫秒时间" },
+    "idempotency_key": { "bsonType": "string", "description": "调用方幂等键" },
+    "creation_source": { "bsonType": "string", "description": "任务创建来源" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" },
+    "started_at": { "bsonType": "timestamp", "description": "开始上传 Unix 毫秒时间" },
+    "completed_at": { "bsonType": "timestamp", "description": "完成 Unix 毫秒时间" }
+  }
+}

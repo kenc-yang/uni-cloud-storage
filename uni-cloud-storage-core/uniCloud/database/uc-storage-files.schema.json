@@ -1,0 +1,45 @@
+{
+  "bsonType": "object",
+  "description": "稳定文件身份和已验证对象元数据",
+  "required": [
+    "file_id", "scene", "original_filename", "mime_type", "extension", "size",
+    "provider_instance_id", "bucket", "object_key", "visibility", "status",
+    "created_at", "updated_at"
+  ],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的记录 ID" },
+    "file_id": { "bsonType": "string", "description": "稳定业务文件 ID" },
+    "user_id": { "bsonType": "string", "description": "认领后的 uni-id 用户 ID" },
+    "grant_id": { "bsonType": "string", "description": "注册前上传许可 ID" },
+    "scene": { "bsonType": "string", "description": "预定义上传场景" },
+    "original_filename": { "bsonType": "string", "description": "清理后的原始文件名", "maxLength": 255 },
+    "mime_type": { "bsonType": "string", "description": "服务端复核后的规范 MIME" },
+    "extension": { "bsonType": "string", "description": "小写无点扩展名", "pattern": "^[a-z0-9]+$" },
+    "size": { "bsonType": "long", "description": "服务端复核后的字节数" },
+    "provider_instance_id": { "bsonType": "string", "description": "存储实例 ID" },
+    "bucket": { "bsonType": "string", "description": "不可变 Bucket 快照" },
+    "object_key": {
+      "bsonType": "string",
+      "description": "服务端生成的安全 ASCII 对象键",
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,239}$"
+    },
+    "visibility": { "bsonType": "string", "description": "访问策略", "enum": ["public", "private"] },
+    "checksum_algorithm": { "bsonType": "string", "description": "明确的校验算法", "enum": ["md5", "sha256", "crc64"] },
+    "checksum_value": { "bsonType": "string", "description": "规范校验值" },
+    "etag": { "bsonType": "string", "description": "厂商返回的对象 ETag" },
+    "provider_version_id": { "bsonType": "string", "description": "厂商对象版本 ID" },
+    "status": {
+      "bsonType": "string",
+      "description": "文件生命周期状态",
+      "enum": ["pending", "processing", "available", "deleting", "deleted", "missing", "rejected"]
+    },
+    "rejection_code": { "bsonType": "string", "description": "安全的文件拒绝错误码" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" },
+    "claimed_at": { "bsonType": "timestamp", "description": "认领 Unix 毫秒时间" },
+    "completed_at": { "bsonType": "timestamp", "description": "完成 Unix 毫秒时间" },
+    "deleted_at": { "bsonType": "timestamp", "description": "删除 Unix 毫秒时间" }
+  }
+}

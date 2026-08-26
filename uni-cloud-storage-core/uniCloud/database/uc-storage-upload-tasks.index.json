@@ -1,0 +1,70 @@
+[
+  {
+    "IndexName": "task_id_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "task_id", "Direction": "1", "Type": "varchar" }],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "user_status_updated_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "user_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" },
+        { "Name": "updated_at", "Direction": "-1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "expires_at_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "expires_at", "Direction": "1", "Type": "long" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "cleanup_pending_updated_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "cleanup_pending", "Direction": "1", "Type": "bool" },
+        { "Name": "updated_at", "Direction": "1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "failover_cleanup_pending_updated_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "failover_cleanup_pending", "Direction": "1", "Type": "bool" },
+        { "Name": "updated_at", "Direction": "1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "file_id_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "file_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "grant_id_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "grant_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

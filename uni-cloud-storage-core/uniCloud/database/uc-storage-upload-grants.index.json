@@ -1,0 +1,36 @@
+[
+  {
+    "IndexName": "grant_id_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "grant_id", "Direction": "1", "Type": "varchar" }],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "token_hash_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "token_hash", "Direction": "1", "Type": "varchar" }],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "expires_at_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "expires_at", "Direction": "1", "Type": "long" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "registration_session_status",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "registration_session_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

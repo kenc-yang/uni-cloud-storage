@@ -1,0 +1,20 @@
+[
+  {
+    "IndexName": "created_at_desc",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "created_at", "Direction": "-1", "Type": "long" }],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "target_created_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "target_type", "Direction": "1", "Type": "varchar" },
+        { "Name": "target_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "created_at", "Direction": "-1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

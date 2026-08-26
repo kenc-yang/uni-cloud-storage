@@ -1,0 +1,33 @@
+[
+  {
+    "IndexName": "route_type_match_value_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "route_type", "Direction": "1", "Type": "varchar" },
+        { "Name": "match_value", "Direction": "1", "Type": "varchar" },
+        { "Name": "config_status", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": true
+    }
+  },
+  {
+    "IndexName": "route_resolution",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "route_type", "Direction": "1", "Type": "varchar" },
+        { "Name": "match_value", "Direction": "1", "Type": "varchar" },
+        { "Name": "priority", "Direction": "1", "Type": "int" }
+      ],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "provider_instance_id",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "provider_instance_id", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

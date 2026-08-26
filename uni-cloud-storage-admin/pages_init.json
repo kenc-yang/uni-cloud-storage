@@ -1,0 +1,70 @@
+{
+  "pages": [
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/overview/index",
+      "style": {
+        "navigationBarTitleText": "对象存储概览"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/providers/list",
+      "style": {
+        "navigationBarTitleText": "存储实例"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/providers/edit",
+      "style": {
+        "navigationBarTitleText": "编辑存储实例"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/routes/list",
+      "style": {
+        "navigationBarTitleText": "上传路由"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/routes/edit",
+      "style": {
+        "navigationBarTitleText": "编辑上传路由"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/files/list",
+      "style": {
+        "navigationBarTitleText": "文件记录"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/files/detail",
+      "style": {
+        "navigationBarTitleText": "文件详情"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/tasks/list",
+      "style": {
+        "navigationBarTitleText": "上传任务"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/tasks/detail",
+      "style": {
+        "navigationBarTitleText": "任务详情"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/cleanup/list",
+      "style": {
+        "navigationBarTitleText": "清理记录"
+      }
+    },
+    {
+      "path": "uni_modules/uni-cloud-storage-admin/pages/audit/list",
+      "style": {
+        "navigationBarTitleText": "操作审计"
+      }
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "IndexName": "created_at_desc",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [{ "Name": "created_at", "Direction": "-1", "Type": "long" }],
+      "MgoIsUnique": false
+    }
+  },
+  {
+    "IndexName": "cleanup_result_created_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "cleanup_type", "Direction": "1", "Type": "varchar" },
+        { "Name": "result", "Direction": "1", "Type": "varchar" },
+        { "Name": "created_at", "Direction": "-1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

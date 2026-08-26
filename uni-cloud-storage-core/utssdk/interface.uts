@@ -1,0 +1,156 @@
+export type AndroidNetworkPolicy = 'any' | 'wifi-only'
+
+export type AndroidTaskState =
+  | 'created'
+  | 'authorized'
+  | 'uploading'
+  | 'waiting_network'
+  | 'paused'
+  | 'failed'
+  | 'completing'
+  | 'available'
+  | 'cancelled'
+  | 'expired'
+
+export type AndroidSafeErrorCode =
+  | 'AUTH_REQUIRED'
+  | 'UPLOAD_GRANT_INVALID'
+  | 'ROUTE_NOT_FOUND'
+  | 'FILE_TYPE_NOT_ALLOWED'
+  | 'FILE_TOO_LARGE'
+  | 'QUOTA_EXCEEDED'
+  | 'TOO_MANY_ACTIVE_TASKS'
+  | 'RATE_LIMITED'
+  | 'STORAGE_UNAVAILABLE'
+  | 'NETWORK_ERROR'
+  | 'TASK_EXPIRED'
+  | 'LOCAL_FILE_MISSING'
+  | 'LOCAL_FILE_CHANGED'
+  | 'PERMISSION_DENIED'
+  | 'UPLOAD_VERIFY_FAILED'
+  | 'CONFIG_INVALID'
+  | 'TASK_STATE_INVALID'
+  | 'PLATFORM_CAPABILITY_UNAVAILABLE'
+
+export type AndroidBridgeError = {
+  safeErrorCode: AndroidSafeErrorCode
+  retryable: boolean
+}
+
+export type AndroidSourceInfo = {
+  source: string
+  fileName: string
+  mimeType: string
+  extension: string
+  size: number
+  lastModified: number
+  sampleFingerprint: string
+}
+
+export type AndroidUploadRequest = {
+  requestId: string
+  partNumber: number | null
+  offset: number
+  length: number
+  method: 'PUT' | 'POST'
+  url: string
+  headers: UTSJSONObject
+  bodyMode: 'raw-file' | 'raw-slice' | 'multipart-form'
+  formFields: UTSJSONObject
+  fileFieldName: string | null
+  expiresAt: number
+}
+
+export type AndroidTransferBatchInput = {
+  taskId: string
+  source: string
+  networkPolicy: AndroidNetworkPolicy
+  requests: AndroidUploadRequest[]
+  maxConcurrency: number
+  expectedSize: number
+  expectedLastModified: number
+  expectedSampleFingerprint: string
+}
+
+export type AndroidTransferResult = {
+  requestId: string
+  partNumber: number | null
+  success: boolean
+  safeErrorCode: AndroidSafeErrorCode | null
+}
+
+export type AndroidBridgeEvent = {
+  taskId: string
+  requestId: string | null
+  partNumber: number | null
+  uploadedBytes: number
+  totalBytes: number
+  speedBps: number
+  status: AndroidTaskState
+  safeErrorCode: AndroidSafeErrorCode | null
+}
+
+export type AndroidPartRecord = {
+  partNumber: number
+  length: number
+  status: string
+}
+
+export type AndroidTaskRecord = {
+  taskId: string
+  sourceUri: string
+  size: number
+  lastModified: number
+  sampleFingerprint: string
+  networkPolicy: AndroidNetworkPolicy
+  state: AndroidTaskState
+  updatedAt: number
+  parts: AndroidPartRecord[]
+}
+
+export type AndroidSourceInfoCallbacks = {
+  success: (value: AndroidSourceInfo) => void
+  fail: (error: AndroidBridgeError) => void
+}
+
+export type AndroidBooleanCallbacks = {
+  success: (value: boolean) => void
+  fail: (error: AndroidBridgeError) => void
+}
+
+export type AndroidTaskRecordsCallbacks = {
+  success: (value: AndroidTaskRecord[]) => void
+  fail: (error: AndroidBridgeError) => void
+}
+
+export type AndroidTransferCallbacks = {
+  success: (value: AndroidTransferResult[]) => void
+  fail: (error: AndroidBridgeError) => void
+  progress: (event: AndroidBridgeEvent) => void
+}
+
+export type InspectSource = (
+  source: string,
+  callbacks: AndroidSourceInfoCallbacks
+) => void
+
+export type TransferBatch = (
+  input: AndroidTransferBatchInput,
+  callbacks: AndroidTransferCallbacks
+) => void
+
+export type TaskAction = (
+  taskId: string,
+  callbacks: AndroidBooleanCallbacks
+) => void
+
+export type ListTasks = (
+  callbacks: AndroidTaskRecordsCallbacks
+) => void
+
+export type UpdateTask = (
+  record: AndroidTaskRecord,
+  callbacks: AndroidBooleanCallbacks
+) => void
+
+export type DeleteTask = TaskAction

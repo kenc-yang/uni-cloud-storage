@@ -1,0 +1,48 @@
+{
+  "bsonType": "object",
+  "description": "注册前一次性受限上传许可",
+  "required": [
+    "grant_id", "token_hash", "allowed_scenes", "allowed_mime_types",
+    "allowed_extensions", "max_file_size", "max_file_count", "object_key_prefix",
+    "status", "issued_at", "expires_at", "created_at", "updated_at"
+  ],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的记录 ID" },
+    "grant_id": { "bsonType": "string", "description": "稳定许可业务 ID" },
+    "token_hash": { "bsonType": "string", "description": "不可逆许可令牌摘要" },
+    "registration_session_id": { "bsonType": "string", "description": "注册会话 ID" },
+    "trusted_transaction_id": { "bsonType": "string", "description": "可信业务事务 ID" },
+    "allowed_scenes": { "bsonType": "array", "description": "允许场景", "items": { "bsonType": "string" } },
+    "allowed_mime_types": { "bsonType": "array", "description": "允许 MIME", "items": { "bsonType": "string" } },
+    "allowed_extensions": {
+      "bsonType": "array",
+      "description": "允许小写扩展名",
+      "items": { "bsonType": "string", "pattern": "^[a-z0-9]+$" }
+    },
+    "max_file_size": { "bsonType": "long", "description": "单文件字节上限" },
+    "max_file_count": { "bsonType": "int", "description": "许可文件数上限" },
+    "object_key_prefix": {
+      "bsonType": "string",
+      "description": "服务端限定的安全 ASCII 对象键范围",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$"
+    },
+    "used_file_count": { "bsonType": "int", "description": "已消费文件数" },
+    "claimed_user_id": { "bsonType": "string", "description": "最终认领用户 ID" },
+    "device_fingerprint_hash": { "bsonType": "string", "description": "可选设备指纹摘要" },
+    "risk_level": { "bsonType": "string", "description": "可选风险等级", "enum": ["low", "medium", "high"] },
+    "status": {
+      "bsonType": "string",
+      "description": "许可生命周期状态",
+      "enum": ["issued", "used", "claimed", "revoked", "expired"]
+    },
+    "issued_at": { "bsonType": "timestamp", "description": "签发 Unix 毫秒时间" },
+    "expires_at": { "bsonType": "timestamp", "description": "到期 Unix 毫秒时间" },
+    "used_at": { "bsonType": "timestamp", "description": "使用 Unix 毫秒时间" },
+    "claimed_at": { "bsonType": "timestamp", "description": "认领 Unix 毫秒时间" },
+    "revoked_at": { "bsonType": "timestamp", "description": "撤销 Unix 毫秒时间" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" }
+  }
+}

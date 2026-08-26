@@ -1,0 +1,59 @@
+{
+  "bsonType": "object",
+  "description": "服务端上传路由规则",
+  "required": [
+    "route_type", "match_value", "priority", "provider_instance_id", "visibility",
+    "allowed_mime_types", "allowed_extensions", "max_file_size",
+    "simple_upload_threshold", "part_size", "max_concurrency", "path_template",
+    "private_url_ttl", "daily_file_limit", "daily_byte_limit", "max_active_tasks",
+    "config_status", "config_revision", "enabled", "created_at", "updated_at"
+  ],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的路由记录 ID" },
+    "route_type": {
+      "bsonType": "string",
+      "description": "固定路由匹配层级",
+      "enum": ["scene", "mime", "extension", "global"]
+    },
+    "match_value": { "bsonType": "string", "description": "场景、MIME、扩展名或全局星号", "maxLength": 128 },
+    "priority": { "bsonType": "int", "description": "同层级明确顺序" },
+    "provider_instance_id": { "bsonType": "string", "description": "目标存储实例 ID" },
+    "visibility": { "bsonType": "string", "description": "访问策略", "enum": ["public", "private"] },
+    "fallback_provider_instance_ids": {
+      "bsonType": "array",
+      "description": "按优先级排列的故障转移备用存储实例 ID，最多三个",
+      "maxItems": 3,
+      "items": { "bsonType": "string" }
+    },
+    "allowed_mime_types": {
+      "bsonType": "array",
+      "description": "MIME 白名单",
+      "items": { "bsonType": "string" }
+    },
+    "allowed_extensions": {
+      "bsonType": "array",
+      "description": "小写无点扩展名白名单；星号表示允许任意扩展名",
+      "items": { "bsonType": "string", "pattern": "^(?:\\*|[a-z0-9]+)$" }
+    },
+    "max_file_size": { "bsonType": "long", "description": "单文件字节上限" },
+    "simple_upload_threshold": { "bsonType": "long", "description": "简单上传字节阈值" },
+    "part_size": { "bsonType": "long", "description": "分片字节大小" },
+    "max_concurrency": { "bsonType": "int", "description": "最大并发分片数" },
+    "path_template": { "bsonType": "string", "description": "服务端对象键模板" },
+    "private_url_ttl": { "bsonType": "int", "description": "私有访问 URL 默认有效秒数" },
+    "daily_file_limit": { "bsonType": "int", "description": "用户每日文件数上限" },
+    "daily_byte_limit": { "bsonType": "long", "description": "用户每日字节上限" },
+    "max_active_tasks": { "bsonType": "int", "description": "用户同时活跃任务上限" },
+    "config_status": { "bsonType": "string", "description": "草稿或已发布配置", "enum": ["draft", "published"] },
+    "config_revision": { "bsonType": "int", "description": "路由配置版本" },
+    "enabled": { "bsonType": "bool", "description": "是否参与匹配" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" }
+  }
+}

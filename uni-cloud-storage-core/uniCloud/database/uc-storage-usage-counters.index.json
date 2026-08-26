@@ -1,0 +1,13 @@
+[
+  {
+    "IndexName": "user_day_scene_unique",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "user_id", "Direction": "1", "Type": "varchar" },
+        { "Name": "day", "Direction": "1", "Type": "varchar" },
+        { "Name": "scene", "Direction": "1", "Type": "varchar" }
+      ],
+      "MgoIsUnique": true
+    }
+  }
+]

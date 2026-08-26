@@ -1,0 +1,27 @@
+{
+  "bsonType": "object",
+  "description": "过期资源和一致性补偿任务的单条执行结果",
+  "required": ["cleanup_type", "target_type", "target_id", "result", "duration_ms", "created_at"],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的清理记录 ID" },
+    "cleanup_type": {
+      "bsonType": "string",
+      "description": "清理或补偿类别",
+      "enum": ["expired_task", "expired_grant", "unclaimed_grant", "multipart_abort", "file_completion", "file_deletion", "cancelled_task_cleanup", "failover_provider_cleanup"]
+    },
+    "target_type": {
+      "bsonType": "string",
+      "description": "目标资源类型",
+      "enum": ["upload_task", "upload_grant", "file", "multipart_upload"]
+    },
+    "target_id": { "bsonType": "string", "description": "目标业务 ID" },
+    "provider_instance_id": { "bsonType": "string", "description": "涉及的存储实例 ID" },
+    "result": { "bsonType": "string", "description": "单条执行结果", "enum": ["succeeded", "failed", "skipped"] },
+    "error_code": { "bsonType": "string", "description": "失败时的安全标准错误码" },
+    "error_message": { "bsonType": "string", "description": "脱敏错误信息", "maxLength": 512 },
+    "duration_ms": { "bsonType": "int", "description": "执行耗时毫秒数" },
+    "request_id": { "bsonType": "string", "description": "维护批次或请求追踪 ID" },
+    "created_at": { "bsonType": "timestamp", "description": "记录 Unix 毫秒时间" }
+  }
+}

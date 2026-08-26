@@ -1,0 +1,13 @@
+[
+  {
+    "IndexName": "provider_health_updated_at",
+    "MgoKeySchema": {
+      "MgoIndexKeys": [
+        { "Name": "provider", "Direction": "1", "Type": "varchar" },
+        { "Name": "health_status", "Direction": "1", "Type": "varchar" },
+        { "Name": "updated_at", "Direction": "-1", "Type": "long" }
+      ],
+      "MgoIsUnique": false
+    }
+  }
+]

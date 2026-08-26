@@ -1,0 +1,23 @@
+{
+  "bsonType": "object",
+  "description": "按用户、日期和场景维护的原子配额模型",
+  "required": [
+    "user_id", "day", "scene", "reserved_file_count", "reserved_bytes",
+    "used_file_count", "used_bytes", "active_task_count", "version", "created_at", "updated_at"
+  ],
+  "permission": { "read": false, "create": false, "update": false, "delete": false },
+  "properties": {
+    "_id": { "bsonType": "string", "description": "系统自动生成的记录 ID" },
+    "user_id": { "bsonType": "string", "description": "uni-id 用户 ID" },
+    "day": { "bsonType": "string", "description": "配额自然日 YYYY-MM-DD", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "scene": { "bsonType": "string", "description": "预定义上传场景" },
+    "reserved_file_count": { "bsonType": "int", "description": "并发任务已预留文件数" },
+    "reserved_bytes": { "bsonType": "long", "description": "并发任务已预留字节数" },
+    "used_file_count": { "bsonType": "int", "description": "已提交文件数" },
+    "used_bytes": { "bsonType": "long", "description": "已提交字节数" },
+    "active_task_count": { "bsonType": "int", "description": "当前活跃任务数" },
+    "version": { "bsonType": "int", "description": "原子更新版本" },
+    "created_at": { "bsonType": "timestamp", "description": "创建 Unix 毫秒时间" },
+    "updated_at": { "bsonType": "timestamp", "description": "更新 Unix 毫秒时间" }
+  }
+}

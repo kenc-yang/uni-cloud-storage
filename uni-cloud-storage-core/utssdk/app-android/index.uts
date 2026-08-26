@@ -1,0 +1,367 @@
+import ArrayList from 'java.util.ArrayList'
+import HashMap from 'java.util.HashMap'
+import KotlinArray from 'kotlin.Array'
+import KotlinThrowable from 'kotlin.Throwable'
+import {
+  AndroidBridgeError,
+  AndroidBridgeEvent,
+  AndroidBooleanCallbacks,
+  AndroidNetworkPolicy,
+  AndroidPartRecord,
+  AndroidSafeErrorCode,
+  AndroidSourceInfo,
+  AndroidSourceInfoCallbacks,
+  AndroidTaskState,
+  AndroidTaskRecord,
+  AndroidTaskRecordsCallbacks,
+  AndroidTransferBatchInput,
+  AndroidTransferCallbacks,
+  AndroidTransferResult,
+  AndroidUploadRequest,
+  DeleteTask,
+  InspectSource,
+  ListTasks,
+  TaskAction,
+  TransferBatch,
+  UpdateTask
+} from '../interface.uts'
+
+type AndroidTransferCompletion = {
+  success: boolean
+  results: AndroidTransferResult[]
+  safeErrorCode: AndroidSafeErrorCode | null
+}
+
+let nativePlugin: StorageUploadPlugin | null = null
+
+function bridgeUnavailable(): AndroidBridgeError {
+  return {
+    safeErrorCode: 'PLATFORM_CAPABILITY_UNAVAILABLE',
+    retryable: false
+  }
+}
+
+function getNativePlugin(): StorageUploadPlugin | null {
+  const current = nativePlugin
+  if (current != null) return current
+  try {
+    const context = UTSAndroid.getAppContext()
+    if (context == null) return null
+    const created = new StorageUploadPlugin(context)
+    nativePlugin = created
+    return created
+  } catch (_error: KotlinThrowable) {
+    return null
+  }
+}
+
+function safeError(error: KotlinThrowable | null): AndroidBridgeError {
+  const source = error instanceof NativeStorageException
+    ? error
+    : error?.cause
+  if (source instanceof NativeStorageException) {
+    return {
+      safeErrorCode: source.safeErrorCode as AndroidSafeErrorCode,
+      retryable: false
+    }
+  }
+  return {
+    safeErrorCode: 'STORAGE_UNAVAILABLE',
+    retryable: false
+  }
+}
+
+function sourceInfo(value: NativeSourceInfo): AndroidSourceInfo {
+  return {
+    source: value.source,
+    fileName: value.fileName,
+    mimeType: value.mimeType,
+    extension: value.extension,
+    size: value.size,
+    lastModified: value.lastModified,
+    sampleFingerprint: value.sampleFingerprint
+  }
+}
+
+function stringMap(value: UTSJSONObject): HashMap<string, string> {
+  const result = new HashMap<string, string>()
+  value.toMap().forEach((entryValue, key) => {
+    if (typeof entryValue == 'string') {
+      result.put(key, entryValue as string)
+    }
+  })
+  return result
+}
+
+function uploadRequest(value: AndroidUploadRequest): NativeUploadRequest {
+  const partNumber = value.partNumber
+  return new NativeUploadRequest(
+    value.requestId,
+    partNumber == null ? null : partNumber.toInt(),
+    value.offset.toLong(),
+    value.length.toLong(),
+    value.method,
+    value.url,
+    stringMap(value.headers),
+    value.bodyMode,
+    stringMap(value.formFields),
+    value.fileFieldName,
+    value.expiresAt.toLong()
+  )
+}
+
+function transferInput(value: AndroidTransferBatchInput): NativeTransferBatchInput {
+  const requests = new ArrayList<NativeUploadRequest>()
+  value.requests.forEach((request) => {
+    requests.add(uploadRequest(request))
+  })
+  return new NativeTransferBatchInput(
+    value.taskId,
+    value.source,
+    value.networkPolicy,
+    requests,
+    value.maxConcurrency.toInt(),
+    value.expectedSize.toLong(),
+    value.expectedLastModified.toLong(),
+    value.expectedSampleFingerprint
+  )
+}
+
+function bridgeEvent(value: NativeBridgeEvent): AndroidBridgeEvent {
+  return {
+    taskId: value.taskId,
+    requestId: value.requestId,
+    partNumber: value.partNumber,
+    uploadedBytes: value.uploadedBytes,
+    totalBytes: value.totalBytes,
+    speedBps: value.speedBps,
+    status: value.status as AndroidTaskState,
+    safeErrorCode: value.safeErrorCode == null
+      ? null
+      : value.safeErrorCode as AndroidSafeErrorCode
+  }
+}
+
+// 事件泵:纯进度事件折叠到批末一条(客户端核心另有 250ms 限频),但状态翻转与
+// 携带错误码的事件必须逐条转发——否则 waiting_network/failed 等翻转会被吞。
+// 返回本批最后状态,供下一批判断翻转。
+function forwardDrainedEvents(
+  plugin: StorageUploadPlugin,
+  taskId: string,
+  callbacks: AndroidTransferCallbacks,
+  lastStatus: string | null
+): string | null {
+  const values = Array.fromNative(plugin.drainEvents(taskId))
+  if (values.length == 0) return lastStatus
+  let previousStatus = lastStatus
+  const lastIndex = values.length - 1
+  let index = 0
+  values.forEach((value) => {
+    const statusChanged = value.status != previousStatus
+    previousStatus = value.status
+    if (index == lastIndex || statusChanged || value.safeErrorCode != null) {
+      callbacks.progress(bridgeEvent(value))
+    }
+    index = index + 1
+  })
+  return previousStatus
+}
+
+// 使用递归单次定时器而不是在 setInterval 初始化闭包里引用定时器自身；后者会被
+// UTS 生成超出 Kotlin 初始化作用域的局部变量。每次只有一个待执行轮询，完成后不再续排。
+function pollTransferCompletion(
+  plugin: StorageUploadPlugin,
+  taskId: string,
+  callbacks: AndroidTransferCallbacks,
+  lastStatus: string | null
+): void {
+  setTimeout(() => {
+    try {
+      const currentStatus = forwardDrainedEvents(plugin, taskId, callbacks, lastStatus)
+      const value = plugin.takeTransferBatchJson(taskId)
+      if (value == null) {
+        pollTransferCompletion(plugin, taskId, callbacks, currentStatus)
+        return
+      }
+      forwardDrainedEvents(plugin, taskId, callbacks, currentStatus)
+      const completion = JSON.parse<AndroidTransferCompletion>(value)
+      if (completion == null) {
+        callbacks.fail(bridgeUnavailable())
+        return
+      }
+      if (!completion.success) {
+        callbacks.fail({
+          safeErrorCode: completion.safeErrorCode == null
+            ? 'STORAGE_UNAVAILABLE'
+            : completion.safeErrorCode,
+          retryable: false
+        })
+        return
+      }
+      callbacks.success(completion.results)
+    } catch (_error: KotlinThrowable) {
+      callbacks.fail(bridgeUnavailable())
+    }
+  }, 250)
+}
+
+function partRecord(value: AndroidPartRecord): NativePartRecord {
+  return new NativePartRecord(
+    value.partNumber.toInt(),
+    value.length.toLong(),
+    value.status
+  )
+}
+
+function taskRecord(value: AndroidTaskRecord): NativeTaskRecord {
+  const parts = new ArrayList<NativePartRecord>()
+  value.parts.forEach((part) => {
+    parts.add(partRecord(part))
+  })
+  return new NativeTaskRecord(
+    value.taskId,
+    value.sourceUri,
+    value.size.toLong(),
+    value.lastModified.toLong(),
+    value.sampleFingerprint,
+    value.networkPolicy,
+    value.state,
+    value.updatedAt.toLong(),
+    parts
+  )
+}
+
+function taskRecords(values: KotlinArray<NativeTaskRecord>): AndroidTaskRecord[] {
+  return Array.fromNative(values).map((value: NativeTaskRecord): AndroidTaskRecord => {
+    const parts = Array.fromNative(value.partsArray()).map((part: NativePartRecord): AndroidPartRecord => {
+      return {
+        partNumber: part.partNumber,
+        length: part.length,
+        status: part.status
+      }
+    })
+    return {
+      taskId: value.taskId,
+      sourceUri: value.sourceUri,
+      size: value.size,
+      lastModified: value.lastModified,
+      sampleFingerprint: value.sampleFingerprint,
+      networkPolicy: value.networkPolicy as AndroidNetworkPolicy,
+      state: value.state as AndroidTaskState,
+      updatedAt: value.updatedAt,
+      parts
+    }
+  })
+}
+
+export const inspectSource: InspectSource = (
+  source: string,
+  callbacks: AndroidSourceInfoCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.inspectSource(source).whenComplete((value: NativeSourceInfo | null, error) => {
+    if (error != null || value == null) {
+      callbacks.fail(safeError(error))
+      return
+    }
+    callbacks.success(sourceInfo(value))
+  })
+}
+
+export const transferBatch: TransferBatch = (
+  input: AndroidTransferBatchInput,
+  callbacks: AndroidTransferCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  try {
+    plugin.startTransferBatchJson(transferInput(input))
+  } catch (_error: KotlinThrowable) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  // 完成结果和进度事件使用同一条轮询路径。真机已确认 Kotlin Future 本身会完成，
+  // 但 whenComplete 回调无法可靠跨到 UTS；一次性 JSON 邮箱规避该运行时缺口。
+  pollTransferCompletion(plugin, input.taskId, callbacks, null)
+}
+
+export const pause: TaskAction = (
+  taskId: string,
+  callbacks: AndroidBooleanCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.pause(taskId).whenComplete((_value, error) => {
+    if (error != null) callbacks.fail(safeError(error))
+    else callbacks.success(true)
+  })
+}
+
+export const cancel: TaskAction = (
+  taskId: string,
+  callbacks: AndroidBooleanCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.cancel(taskId).whenComplete((_value, error) => {
+    if (error != null) callbacks.fail(safeError(error))
+    else callbacks.success(true)
+  })
+}
+
+export const listTasks: ListTasks = (
+  callbacks: AndroidTaskRecordsCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.listTasks().whenComplete((value: KotlinArray<NativeTaskRecord> | null, error) => {
+    if (error != null || value == null) callbacks.fail(safeError(error))
+    else callbacks.success(taskRecords(value))
+  })
+}
+
+export const updateTask: UpdateTask = (
+  record: AndroidTaskRecord,
+  callbacks: AndroidBooleanCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.updateTask(taskRecord(record)).whenComplete((_value, error) => {
+    if (error != null) callbacks.fail(safeError(error))
+    else callbacks.success(true)
+  })
+}
+
+export const deleteTask: DeleteTask = (
+  taskId: string,
+  callbacks: AndroidBooleanCallbacks
+): void => {
+  const plugin = getNativePlugin()
+  if (plugin == null) {
+    callbacks.fail(bridgeUnavailable())
+    return
+  }
+  plugin.deleteTask(taskId).whenComplete((_value, error) => {
+    if (error != null) callbacks.fail(safeError(error))
+    else callbacks.success(true)
+  })
+}
